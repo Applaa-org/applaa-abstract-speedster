@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Abstract Speedster</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            font-family: 'Orbitron', sans-serif; /* A futuristic font */
+            color: #e0e0e0;
+            overflow: hidden; /* Prevent scrollbars */
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        #applaa-game-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            padding: 25px;
+            text-align: center;
+            max-width: 900px;
+            width: 95%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #gameHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #gameHeader h1 {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #00FFFF, #FF4500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .game-stats span {
+            color: #00FFFF;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+        }
+        .game-stats .label {
+            color: #e0e0e0;
+        }
+
+        #gameCanvas {
+            border: 3px solid #00FFFF;
+            border-radius: 12px;
+            background: #000000;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.5), 0 0 15px rgba(255, 69, 0, 0.3);
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s ease-in-out;
+        }
+        #gameCanvas.game-over {
+            filter: grayscale(80%) blur(3px);
+        }
+
+        .controls-info {
+            color: #a0a0a0;
+            font-size: 14px;
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 16px;
+            z-index: 10;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        .game-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .game-overlay h2 {
+            font-size: 48px;
+            background: linear-gradient(45deg, #FF4500, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 69, 0, 0.7);
+        }
+        .game-overlay p {
+            font-size: 24px;
+            color: #e0e0e0;
+            margin-bottom: 30px;
+        }
+
+        .applaa-button {
+            background: linear-gradient(45deg, #00FFFF, #00BFFF);
+            color: #0a0a0a;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .applaa-button:hover {
+            background: linear-gradient(45deg, #00BFFF, #00FFFF);
+            box-shadow: 0 8px 20px rgba(0, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        .applaa-button:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(0, 255, 255, 0.3);
+        }
+
+        #applaa-footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #666666;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        #applaa-footer a {
+            color: #00FFFF;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        #applaa-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div id="applaa-game-container">
+        <div id="gameHeader">
+            <h1>Abstract Speedster</h1>
+            <div class="game-stats">
+                <div class="score-display"><span class="label">Score:</span> <span id="score">0</span></div>
+                <div class="level-display"><span class="label">Level:</span> <span id="level">1</span></div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div class="controls-info">
+            Use LEFT/RIGHT or A/D to steer
+        </div>
+
+        <div id="startOverlay" class="game-overlay visible">
+            <h2>Welcome to Abstract Speedster!</h2>
+            <p>Dodge obstacles, increase your score, and level up!</p>
+            <button id="startButton" class="applaa-button">Start Game</button>
+        </div>
+
+        <div id="gameOverOverlay" class="game-overlay">
+            <h2>Game Over!</h2>
+            <p>Your final score: <span id="finalScore">0</span></p>
+            <button id="restartButton" class="applaa-button">Restart Game</button>
+        </div>
+
+        <div id="applaa-footer">
+            Made with <a href="https://applaa.com" target="_blank">Applaa</a>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const levelElement = document.getElementById('level');
+        const startOverlay = document.getElementById('startOverlay');
+        const gameOverOverlay = document.getElementById('gameOverOverlay');
+        const finalScoreElement = document.getElementById('finalScore');
+        const startButton = document.getElementById('startButton');
+        const restartButton = document.getElementById('restartButton');
+        
+        // Game state
+        let score = 0;
+        let currentLevel = 1;
+        let gameState = 'start'; // 'start', 'playing', 'gameOver'
+
+        const canvasWidth = 800;
+        const canvasHeight = 600;
+        
+        // Racing Game elements
+        let player = {
+            x: canvasWidth / 2 - 25,
+            y: 500,
+            width: 50,
+            height: 80,
+            speed: 7,
+            color: '#00FFFF' // Player car color
+        };
+        
+        let obstacles = [];
+        let roadOffset = 0;
+        let keys = {};
+
+        // Game difficulty settings
+        const BASE_OBSTACLE_SPEED = 3;
+        const OBSTACLE_SPEED_INCREMENT_PER_LEVEL = 0.8;
+        const OBSTACLE_SPAWN_RATE_BASE = 120; // Lower is faster spawn
+        const OBSTACLE_SPAWN_RATE_DECREMENT_PER_LEVEL = 10;
+        const SCORE_TO_NEXT_LEVEL_BASE = 500;
+        const SCORE_TO_NEXT_LEVEL_MULTIPLIER = 1.5;
+
+        let obstacleSpawnCounter = 0;
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        startButton.addEventListener('click', () => {
+            startGame();
+        });
+
+        restartButton.addEventListener('click', () => {
+            startGame();
+        });
+
+        function resetGame() {
+            score = 0;
+            currentLevel = 1;
+            player.x = canvasWidth / 2 - 25;
+            obstacles = [];
+            roadOffset = 0;
+            obstacleSpawnCounter = 0;
+            scoreElement.textContent = score;
+            levelElement.textContent = currentLevel;
+            canvas.classList.remove('game-over');
+        }
+
+        function startGame() {
+            resetGame();
+            gameState = 'playing';
+            startOverlay.classList.remove('visible');
+            gameOverOverlay.classList.remove('visible');
+            // Create initial obstacles for the first level
+            for (let i = 0; i < 5; i++) {
+                spawnObstacle(i * 150); // Stagger initial obstacles
+            }
+        }
+
+        function spawnObstacle(yOffset = 0) {
+            const obstacleSpeed = BASE_OBSTACLE_SPEED + (currentLevel - 1) * OBSTACLE_SPEED_INCREMENT_PER_LEVEL;
+            const obstacleColors = ['#FF4500', '#FFD700', '#8A2BE2', '#32CD32']; // Different obstacle colors
+            obstacles.push({
+                x: Math.random() * (canvasWidth - 200) + 100, // Keep obstacles within road
+                y: -100 - yOffset,
+                width: 60,
+                height: 90,
+                speed: obstacleSpeed,
+                color: obstacleColors[Math.floor(Math.random() * obstacleColors.length)]
+            });
+        }
+
+        function update() {
+            if (gameState !== 'playing') return;
+
+            // Move player
+            if (keys['arrowleft'] || keys['a']) player.x -= player.speed;
+            if (keys['arrowright'] || keys['d']) player.x += player.speed;
+            
+            // Keep player within road boundaries
+            player.x = Math.max(100, Math.min(canvasWidth - 100 - player.width, player.x));
+            
+            // Move road lines
+            roadOffset += BASE_OBSTACLE_SPEED + (currentLevel - 1) * OBSTACLE_SPEED_INCREMENT_PER_LEVEL;
+            if (roadOffset >= 50) roadOffset = 0; // Reset offset for seamless loop
+
+            // Spawn new obstacles
+            obstacleSpawnCounter++;
+            const currentSpawnRate = Math.max(30, OBSTACLE_SPAWN_RATE_BASE - (currentLevel - 1) * OBSTACLE_SPAWN_RATE_DECREMENT_PER_LEVEL);
+            if (obstacleSpawnCounter >= currentSpawnRate) {
+                spawnObstacle();
+                obstacleSpawnCounter = 0;
+            }
+
+            // Update and check obstacles
+            obstacles.forEach((obstacle, index) => {
+                obstacle.y += obstacle.speed;
+                if (obstacle.y > canvasHeight) {
+                    obstacles.splice(index, 1); // Remove off-screen obstacle
+                    score += 10; // Score for dodging an obstacle
+                }
+                
+                // Collision detection
+                if (player.x < obstacle.x + obstacle.width &&
+                    player.x + player.width > obstacle.x &&
+                    player.y < obstacle.y + obstacle.height &&
+                    player.y + player.height > obstacle.y) {
+                    
+                    gameState = 'gameOver';
+                    finalScoreElement.textContent = Math.floor(score);
+                    gameOverOverlay.classList.add('visible');
+                    canvas.classList.add('game-over');
+                }
+            });
+            
+            score += 0.2 * currentLevel; // Score increases faster with levels
+            scoreElement.textContent = Math.floor(score);
+
+            // Level progression
+            const scoreToNextLevel = SCORE_TO_NEXT_LEVEL_BASE * Math.pow(SCORE_TO_NEXT_LEVEL_MULTIPLIER, currentLevel - 1);
+            if (score >= scoreToNextLevel) {
+                currentLevel++;
+                levelElement.textContent = currentLevel;
+                // Optionally, clear some obstacles or give a brief pause/power-up
+            }
+        }
+        
+        function render() {
+            // Clear canvas
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+            
+            // Draw road
+            ctx.fillStyle = '#333333';
+            ctx.fillRect(100, 0, canvasWidth - 200, canvasHeight);
+            
+            // Draw road lines
+            ctx.strokeStyle = '#FFFF00';
+            ctx.setLineDash([30, 30]);
+            ctx.lineWidth = 4;
+            for (let i = 0; i < canvasHeight; i += 60) {
+                ctx.beginPath();
+                ctx.moveTo(canvasWidth / 2, (i + roadOffset) % canvasHeight);
+                ctx.lineTo(canvasWidth / 2, (i + roadOffset + 30) % canvasHeight);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]); // Reset line dash
+
+            // Draw road edges
+            ctx.strokeStyle = '#666666';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(100, 0);
+            ctx.lineTo(100, canvasHeight);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(canvasWidth - 100, 0);
+            ctx.lineTo(canvasWidth - 100, canvasHeight);
+            ctx.stroke();
+            
+            // Draw obstacles (simple car shapes)
+            obstacles.forEach(obstacle => {
+                ctx.fillStyle = obstacle.color;
+                // Main body
+                ctx.fillRect(obstacle.x, obstacle.y + 10, obstacle.width, obstacle.height - 20);
+                // Roof/cabin
+                ctx.fillRect(obstacle.x + obstacle.width * 0.15, obstacle.y, obstacle.width * 0.7, obstacle.height * 0.4);
+                // Headlights/taillights (simplified)
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.fillRect(obstacle.x + 5, obstacle.y + obstacle.height - 15, 10, 5);
+                ctx.fillRect(obstacle.x + obstacle.width - 15, obstacle.y + obstacle.height - 15, 10, 5);
+            });
+            
+            // Draw player (simple car shape)
+            ctx.fillStyle = player.color;
+            // Main body
+            ctx.fillRect(player.x, player.y + 10, player.width, player.height - 20);
+            // Roof/cabin
+            ctx.fillRect(player.x + player.width * 0.15, player.y, player.width * 0.7, player.height * 0.4);
+            // Headlights
+            ctx.fillStyle = 'rgba(255, 255, 0, 0.8)';
+            ctx.fillRect(player.x + 5, player.y + 5, 10, 5);
+            ctx.fillRect(player.x + player.width - 15, player.y + 5, 10, 5);
+        }
+        
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        gameLoop();
+    
+        console.log('🎮 Applaa game preview loaded successfully! Type: racing');
+    </script>
+</body>
+</html>
